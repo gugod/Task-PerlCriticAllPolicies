@@ -1,0 +1,19 @@
+name: Upload dist to PAUSE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  dist:
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/library/perl:5.44@sha256:0b1b2f1ceae4b6c4afba7a038f17a7768f5c803fbd7683ae563319a1488257b4
+    steps:
+      - run: cpm install -g App::ModuleBuildTiny
+      - uses: actions/checkout@v6
+      - run: |
+          mbtiny dist && ls -al *.tar.gz
+      - uses: skaji/action-pause-upload@v1
+        with:
+          files: "*.tar.gz"
+          pause-token: ${{ secrets.PAUSE_TOKEN }}
